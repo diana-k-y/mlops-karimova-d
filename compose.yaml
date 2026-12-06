@@ -1,0 +1,42 @@
+name: airbnb-mlops
+
+services:
+  train:
+    build:
+      context: .
+      dockerfile: docker/train.Dockerfile
+    environment:
+      - S3_ENDPOINT_URL
+      - S3_BUCKET
+      - S3_KEY
+      - S3_TEST_KEY
+      - S3_UNSIGNED
+      - AWS_DEFAULT_REGION
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      - MODEL_PATH=/artifacts/model.pkl
+    volumes:
+      - model-data:/artifacts
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    environment:
+      MODEL_PATH: /artifacts/model.pkl
+    volumes:
+      - model-data:/artifacts:ro
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      train:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  model-data:
