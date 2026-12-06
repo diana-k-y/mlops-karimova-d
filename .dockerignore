@@ -1,0 +1,6 @@
+**
+!airbnb_mlops/
+!airbnb_mlops/*.py
+!requirements-model.txt
+!requirements-train.txt
+!requirements-api.txt

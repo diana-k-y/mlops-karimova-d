@@ -1,0 +1,4 @@
+-r requirements-train.txt
+-r requirements-api.txt
+ipykernel==6.29.5
+jupyterlab==4.4.1
