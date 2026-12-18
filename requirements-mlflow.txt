@@ -1,0 +1,4 @@
+-r requirements-train.txt
+mlflow==3.8.1
+# The MLflow SQLite backend uses SQLAlchemy 2.0 connection pool classes.
+sqlalchemy==2.0.46
