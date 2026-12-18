@@ -41,9 +41,40 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m jupyterlab
 ```
 
-Выполните ячейки сверху вниз. Обучение и метрики находятся в [01_training.ipynb](notebooks/01_training.ipynb), сохранение и проверка Pipeline — в [02_pipeline.ipynb](notebooks/02_pipeline.ipynb).
+Выполните ячейки сверху вниз. Обучение и метрики находятся в [01_training.ipynb](notebooks/01_training.ipynb), сохранение и проверка Pipeline - в [02_pipeline.ipynb](notebooks/02_pipeline.ipynb).
 
 ## Структура проекта
 
-- `airbnb_mlops/` — чтение S3, подготовка данных, обучение и API.
-- `docker/` и `compose.yaml` — сборка и совместный запуск двух сервисов.
+- `airbnb_mlops/` - чтение S3, подготовка данных, обучение и API.
+- `docker/` и `compose.yaml` - сборка и совместный запуск двух сервисов.
+
+## ДЗ2
+
+### Эксперименты MLflow
+
+Установите зависимости в то же окружение Python 3.13. Ноутбук использует доступ к S3 из `.env` и читает `prepared/listings.csv` из учебного бакета.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -r requirements-mlflow.txt
+.\.venv\Scripts\python.exe -m jupyterlab
+```
+
+Запустите ноутбук сверху вниз. Оба варианта обучаются на снимке от 21 марта 2026 года. Настройки сравниваются на снимке от 19 июня, итоговые метрики считаются на снимке от 17 сентября. Ноутбук показывает таблицу сравнения и проверяет прогнозы после восстановления выбранной модели. База SQLite и модели сохраняются локально в `artifacts/mlflow/`. [Ноутбук MLflow](notebooks/03_mlflow.ipynb)
+
+### Тесты и CI
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-tests.txt
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Тесты проверяют чтение и подготовку данных, предобработку, сохранение Pipeline и `POST /predict`. Для них достаточно небольших синтетических данных. GitHub Actions запускает те же тесты при `push` и `pull_request`. [Workflow](.github/workflows/tests.yml)
+
+### Дашборд Streamlit
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-streamlit.txt
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+```
+
+Загрузите базовый и новый CSV с колонкой `predicted_price`. Дашборд показывает количество объявлений, среднее, медиану, 95-й процентиль и сравнивает распределения на двух графиках. При первом открытии показан синтетический пример. [Базовая выборка](examples/baseline_predictions.csv) · [Новая выборка](examples/new_predictions.csv)
